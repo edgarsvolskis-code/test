@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI in Finance: From Answers to Agents — NUST Windhoek</title>
+<style>
+  :root {
+    --bg: #0b0f14; --panel: #121a23; --text: #e8eef4; --muted: #8a9aab;
+    --blue: #1c5fa8; --red: #d21034; --green: #009a44; --gold: #ffce00;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  .slide {
+    position: absolute; inset: 0; display: none;
+    flex-direction: column; justify-content: center;
+    padding: 5vh 8vw; gap: 1.2rem;
+  }
+  .slide.active { display: flex; animation: enter 0.45s ease both; }
+  @keyframes enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: clamp(48px, 7vw, 96px); letter-spacing: -2px; line-height: 1.05; }
+  h2 { font-size: clamp(40px, 5.5vw, 72px); letter-spacing: -1.5px; margin-bottom: 1rem; }
+  p, li { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.45; color: var(--text); }
+  .muted { color: var(--muted); }
+  .accent { color: var(--gold); }
+  ul { list-style: none; } li { padding: 0.35em 0; }
+  li::before { content: "▸ "; color: var(--gold); }
+  .flagbar { height: 8px; width: 180px; border-radius: 4px; margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, var(--blue) 33%, var(--gold) 33% 38%, var(--red) 38% 62%, var(--gold) 62% 67%, var(--green) 67%); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; }
+  .card h3 { font-size: clamp(26px, 2.6vw, 38px); margin-bottom: 0.8rem; }
+  .vs { text-align: center; align-self: center; font-size: clamp(30px, 3vw, 44px); color: var(--muted); }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  pre { background: #080c10; border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.4rem; font-size: clamp(16px, 1.6vw, 24px); line-height: 1.55; overflow: hidden; color: #b8c7d6; }
+  pre .k { color: var(--gold); } pre .c { color: #5a7a5a; }
+  .loop { display: flex; gap: 1vw; align-items: center; flex-wrap: wrap; }
+  .loop .step { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 0.9rem 1.6rem; font-size: clamp(20px, 2vw, 30px); font-weight: 600; }
+  .loop .arr { color: var(--gold); font-size: clamp(24px, 2.4vw, 36px); }
+  .arch { display: flex; gap: 1vw; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .arch .node { background: var(--panel); border: 2px solid var(--blue); border-radius: 16px;
+    padding: 1.2rem 1.8rem; text-align: center; font-size: clamp(18px, 1.9vw, 28px); font-weight: 600; }
+  .arch .node small { display: block; color: var(--muted); font-weight: 400; font-size: 0.7em; margin-top: 0.3em; }
+  .qrbox { width: min(38vh, 380px); height: min(38vh, 380px); border: 3px dashed var(--gold); border-radius: 24px;
+    display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted);
+    font-size: clamp(18px, 1.8vw, 26px); padding: 2rem; align-self: center; }
+  .huge { font-size: clamp(56px, 8vw, 120px); font-weight: 800; letter-spacing: -2px; line-height: 1.1; }
+  #hud { position: fixed; bottom: 14px; right: 20px; color: var(--muted); font-size: 16px;
+    font-variant-numeric: tabular-nums; z-index: 10; }
+  #timer { position: fixed; top: 14px; right: 20px; color: var(--gold); font-size: 20px;
+    font-variant-numeric: tabular-nums; z-index: 10; display: none; }
+  #bar { position: fixed; bottom: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--blue), var(--gold)); width: 0; transition: width 0.3s; z-index: 10; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <div class="flagbar"></div>
+  <h1>AI in Finance:<br/><span class="accent">From Answers to Agents</span></h1>
+  <p class="muted">Edgars Volskis · NUST, Windhoek</p>
+  <p class="muted">This deck was built by an AI agent, live, just now.</p>
+</section>
+
+<section class="slide">
+  <h2>Two kinds of AI</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>💬 Chat</h3>
+      <ul>
+        <li>Answers questions</li>
+        <li>You copy-paste the output</li>
+        <li>Forgets your project tomorrow</li>
+        <li>Work stops when the tab closes</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color: var(--gold)">
+      <h3>🤖 Agents</h3>
+      <ul>
+        <li>Use tools: files, terminal, web</li>
+        <li>Write <em>and run</em> the code</li>
+        <li>Verify their own work</li>
+        <li><strong>Ship working software</strong></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What is Claude Code?</h2>
+  <p>An AI agent that lives in the terminal: it reads and writes files, runs commands, searches the web, commits, and deploys.</p>
+  <div class="loop">
+    <div class="step">Gather context</div><div class="arr">→</div>
+    <div class="step">Plan</div><div class="arr">→</div>
+    <div class="step">Act</div><div class="arr">→</div>
+    <div class="step">Verify</div><div class="arr">↻</div>
+  </div>
+  <p class="muted">The same loop a good junior analyst-engineer runs — at machine speed.</p>
+</section>
+
+<section class="slide">
+  <h2><code>CLAUDE.md</code> — project memory</h2>
+  <p>A file the agent reads before every task. From <em>this very repo</em>:</p>
+  <pre><span class="c"># AI in Finance — NUST Windhoek Live Demo</span>
+The repo auto-deploys to Vercel as a <span class="k">static site</span> on every push.
+Keep it that way: plain HTML/CSS/JS, <span class="k">no build step</span>.
+
+Data files always carry <span class="k">"mode": "live" | "snapshot"</span> —
+never present snapshot data as live.
+
+Use <span class="k">Namibian data</span> (NSX, Bank of Namibia, NAD)
+wherever an example is needed.</pre>
+</section>
+
+<section class="slide">
+  <h2>Skills — expertise as files</h2>
+  <p>Reusable playbooks the agent can execute. <span class="accent">This deck was built by the skill you're looking at:</span></p>
+  <pre><span class="c">--- .claude/skills/build-deck/SKILL.md ---</span>
+Generate a complete slide deck at <span class="k">presentation/index.html</span>.
+Single HTML file, zero dependencies, keyboard navigation.
+Dark theme, Namibian-flag accents. Titles ≥ 64px —
+readable from the back of a lecture hall.
+Then <span class="k">commit, push, and tell the presenter the URL</span>.</pre>
+  <p class="muted">One command on stage: <code class="accent">/build-deck</code></p>
+</section>
+
+<section class="slide">
+  <h2>MCP & plugins — USB ports for AI</h2>
+  <p>The Model Context Protocol plugs the agent into the world:</p>
+  <div class="arch">
+    <div class="node" style="border-color: var(--gold)">Claude Code<small>the agent</small></div>
+    <div class="arr" style="color: var(--gold); font-size: 36px;">⇄</div>
+    <div class="node">GitHub<small>PRs, issues, CI</small></div>
+    <div class="node">Browsers<small>test what it built</small></div>
+    <div class="node">Databases<small>your firm's data</small></div>
+    <div class="node">Anything<small>core banking, Bloomberg, …</small></div>
+  </div>
+  <p class="muted">Same protocol a bank would use to connect an agent to internal systems — safely, with permissions.</p>
+</section>
+
+<section class="slide">
+  <div class="flagbar"></div>
+  <h2>Let's build something — <span class="accent">for this room</span></h2>
+  <ul>
+    <li>Scrape the <strong>Namibian Stock Exchange</strong> and the <strong>Bank of Namibia</strong></li>
+    <li>Build a financial analytics dashboard from that data</li>
+    <li>Deploy it to the public internet</li>
+  </ul>
+  <p class="accent">Estimated time: minutes. Watch the terminal.</p>
+</section>
+
+<section class="slide">
+  <h2>Architecture</h2>
+  <div class="arch">
+    <div class="node">NSX · BoN · FX API<small>sources</small></div>
+    <div class="arr" style="color: var(--gold)">→</div>
+    <div class="node" style="border-color: var(--gold)">Agent scrapes<small>in the terminal</small></div>
+    <div class="arr" style="color: var(--gold)">→</div>
+    <div class="node">JSON in repo<small>with provenance</small></div>
+    <div class="arr" style="color: var(--gold)">→</div>
+    <div class="node">Static dashboard<small>no build step</small></div>
+    <div class="arr" style="color: var(--gold)">→</div>
+    <div class="node" style="border-color: var(--green)">Vercel<small>git push = deploy</small></div>
+  </div>
+  <p class="muted">Boring architecture is a feature: fewer moving parts, nothing to break on stage.</p>
+</section>
+
+<section class="slide" style="align-items: center; text-align: center;">
+  <h2>Open it on your phone</h2>
+  <div class="qrbox">QR appears here after we deploy — ask the agent to regenerate this slide</div>
+  <p class="muted">Production software that did not exist 40 minutes ago.</p>
+</section>
+
+<section class="slide">
+  <div class="flagbar"></div>
+  <h2>Your turn</h2>
+  <p class="huge accent">Shout a feature.</p>
+  <p>We'll ship it before Q&A ends.</p>
+</section>
+
+<section class="slide">
+  <h2>What this means for you</h2>
+  <ul>
+    <li>The analyst who can <strong>ship tools</strong> beats the analyst who can only ask questions</li>
+    <li>Namibia's financial tooling is largely <strong>unbuilt</strong> — that's an opportunity, not a gap</li>
+    <li>You just watched the whole stack: context files, skills, agents, deploys — <strong>none of it required years of study to start</strong></li>
+  </ul>
+  <p class="accent">A very smart analyst + a very fast engineering team — be the intersection.</p>
+</section>
+
+<section class="slide">
+  <div class="flagbar"></div>
+  <h1>Thank you 🇳🇦</h1>
+  <p>Edgars Volskis — “AI in Finance”, NUST Windhoek</p>
+  <p class="muted">Deck, dashboard, and data: built live with Claude Code.</p>
+</section>
+
+<div id="timer">00:00</div>
+<div id="hud"></div>
+<div id="bar"></div>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle("active", j === cur));
+  document.getElementById("hud").textContent = (cur + 1) + " / " + slides.length;
+  document.getElementById("bar").style.width = ((cur + 1) / slides.length * 100) + "%";
+}
+addEventListener("keydown", e => {
+  if (["ArrowRight", " ", "Enter", "PageDown"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key >= "1" && e.key <= "9") show(Number(e.key) - 1);
+  else if (e.key === "t") toggleTimer();
+});
+addEventListener("click", () => show(cur + 1));
+let t0 = null, tick = null;
+function toggleTimer() {
+  const el = document.getElementById("timer");
+  if (tick) { clearInterval(tick); tick = null; el.style.display = "none"; return; }
+  t0 = t0 || Date.now(); el.style.display = "block";
+  tick = setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    el.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }, 1000);
+}
+show(0);
+</script>
+</body>
+</html>

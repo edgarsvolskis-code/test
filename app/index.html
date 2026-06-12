@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Namibia Markets Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #121a23;
+    --panel2: #0f161e;
+    --text: #e8eef4;
+    --muted: #8a9aab;
+    --blue: #1c5fa8;
+    --red: #d21034;
+    --green: #009a44;
+    --gold: #ffce00;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem clamp(1rem, 4vw, 3rem);
+  }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem; }
+  header h1 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); letter-spacing: -0.5px; }
+  header h1 .flag { background: linear-gradient(135deg, var(--blue) 33%, var(--gold) 33% 38%, var(--red) 38% 62%, var(--gold) 62% 67%, var(--green) 67%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header .sub { color: var(--muted); font-size: 0.95rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem;
+  }
+  .panel h2 { font-size: 1.05rem; margin-bottom: 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .badge {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+    padding: 0.2rem 0.6rem; border-radius: 999px; text-transform: uppercase;
+  }
+  .badge.live { background: rgba(0,154,68,0.18); color: #3ddc84; border: 1px solid rgba(0,154,68,0.5); }
+  .badge.snapshot { background: rgba(255,206,0,0.12); color: var(--gold); border: 1px solid rgba(255,206,0,0.4); }
+  .bignum { font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bignum small { font-size: 1rem; color: var(--muted); font-weight: 400; }
+  .delta.up { color: #3ddc84; } .delta.down { color: #ff5c6c; } .delta.flat { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.4rem 0.5rem; }
+  td { padding: 0.45rem 0.5rem; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  td.num, th.num { text-align: right; }
+  .ticker { color: var(--gold); font-weight: 600; }
+  .sector { color: var(--muted); font-size: 0.8rem; }
+  .fxrow { display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+  .fxrow:first-of-type { border-top: none; }
+  .fxcur { font-weight: 700; } .fxcur span { color: var(--muted); font-weight: 400; font-size: 0.82rem; margin-left: 0.5rem; }
+  .fxval { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .meta { color: var(--muted); font-size: 0.78rem; margin-top: 0.8rem; }
+  svg text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .wide { grid-column: 1 / -1; }
+  .indices { display: flex; gap: 2.5rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+  footer { margin-top: 2rem; color: var(--muted); font-size: 0.8rem; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="flag">▮▮▮</span> Namibia Markets Dashboard</h1>
+  <span class="sub">NSX · Bank of Namibia · NAD — built live by an AI agent at NUST, Windhoek</span>
+</header>
+
+<div class="grid">
+  <div class="panel">
+    <h2>NSX Indices <span class="badge snapshot" id="nsx-badge">snapshot</span></h2>
+    <div class="indices" id="indices"></div>
+    <div class="meta" id="nsx-meta"></div>
+  </div>
+
+  <div class="panel">
+    <h2>NAD Exchange Rates <span class="badge snapshot" id="fx-badge">loading…</span></h2>
+    <div id="fx"></div>
+    <div class="meta" id="fx-meta">NAD per 1 unit of foreign currency. The NAD is pegged 1:1 to the ZAR.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Bank of Namibia Repo Rate <span class="badge snapshot" id="repo-badge">snapshot</span></h2>
+    <div class="bignum" id="repo-now"></div>
+    <svg id="repo-chart" viewBox="0 0 420 150" width="100%" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="meta" id="repo-meta"></div>
+  </div>
+
+  <div class="panel wide">
+    <h2>NSX Listed Companies <span class="badge snapshot" id="co-badge">snapshot</span></h2>
+    <table>
+      <thead><tr><th>Company</th><th>Ticker</th><th>Sector</th><th class="num">Price (N$)</th><th class="num">Change</th></tr></thead>
+      <tbody id="companies"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>Demo for the “AI in Finance” lecture · data provenance shown per panel · not investment advice</footer>
+
+<script>
+const fmt = (n, d = 2) => Number(n).toLocaleString("en-NA", { minimumFractionDigits: d, maximumFractionDigits: d });
+const deltaSpan = p => {
+  const cls = p > 0 ? "up" : p < 0 ? "down" : "flat";
+  const sign = p > 0 ? "▲" : p < 0 ? "▼" : "—";
+  return `<span class="delta ${cls}">${sign} ${fmt(Math.abs(p))}%</span>`;
+};
+const setBadge = (id, mode) => {
+  const el = document.getElementById(id);
+  el.textContent = mode;
+  el.className = "badge " + (mode === "live" ? "live" : "snapshot");
+};
+
+async function loadJSON(path) {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(path + " → " + r.status);
+  return r.json();
+}
+
+async function nsx() {
+  const d = await loadJSON("/data/nsx-snapshot.json");
+  setBadge("nsx-badge", d.mode); setBadge("co-badge", d.mode);
+  document.getElementById("indices").innerHTML = d.indices.map(i =>
+    `<div><div class="sector">${i.name}</div><div class="bignum">${fmt(i.value, 1)} <small>${deltaSpan(i.change_pct)}</small></div></div>`
+  ).join("");
+  document.getElementById("nsx-meta").textContent = `Source: ${d.source} · fetched ${d.fetched_at}`;
+  document.getElementById("companies").innerHTML = d.companies.map(c =>
+    `<tr><td>${c.name}</td><td class="ticker">${c.ticker}</td><td class="sector">${c.sector}</td>
+     <td class="num">${fmt(c.price_nad)}</td><td class="num">${deltaSpan(c.change_pct)}</td></tr>`
+  ).join("");
+}
+
+async function fx() {
+  const order = ["USD", "EUR", "GBP", "ZAR", "CNY", "BWP"];
+  const names = { USD: "US Dollar", EUR: "Euro", GBP: "British Pound", ZAR: "SA Rand", CNY: "Chinese Yuan", BWP: "Botswana Pula" };
+  let rates, mode, stamp;
+  try {
+    // Live: API returns foreign-per-NAD, invert to NAD-per-foreign.
+    const r = await fetch("https://open.er-api.com/v6/latest/NAD");
+    if (!r.ok) throw new Error("api " + r.status);
+    const d = await r.json();
+    if (d.result !== "success") throw new Error("api result " + d.result);
+    rates = Object.fromEntries(order.map(c => [c, 1 / d.rates[c]]));
+    mode = "live"; stamp = d.time_last_update_utc;
+  } catch (e) {
+    const d = await loadJSON("/data/fx-snapshot.json");
+    rates = d.rates_nad_per_unit; mode = d.mode; stamp = d.fetched_at;
+  }
+  setBadge("fx-badge", mode);
+  document.getElementById("fx").innerHTML = order.map(c =>
+    `<div class="fxrow"><div class="fxcur">${c}<span>${names[c]}</span></div><div class="fxval">N$ ${fmt(rates[c], c === "ZAR" ? 2 : 2)}</div></div>`
+  ).join("");
+  document.getElementById("fx-meta").textContent =
+    `NAD per 1 unit · ${mode === "live" ? "open.er-api.com, updated " + stamp : "snapshot from " + stamp} · NAD is pegged 1:1 to ZAR`;
+}
+
+async function repo() {
+  const d = await loadJSON("/data/bon-repo.json");
+  setBadge("repo-badge", d.mode);
+  document.getElementById("repo-now").innerHTML =
+    `${fmt(d.repo_rate_pct)}% <small>repo · prime ${fmt(d.prime_rate_pct)}%</small>`;
+  document.getElementById("repo-meta").textContent = `Source: ${d.source} · fetched ${d.fetched_at}`;
+
+  // Hand-rolled SVG step line of the repo-rate history.
+  const h = d.history, W = 420, H = 150, padL = 34, padB = 22, padT = 10;
+  const min = Math.floor(Math.min(...h.map(p => p.rate_pct))) - 0.5;
+  const max = Math.ceil(Math.max(...h.map(p => p.rate_pct))) + 0.5;
+  const x = i => padL + i * (W - padL - 8) / (h.length - 1);
+  const y = v => padT + (max - v) * (H - padT - padB) / (max - min);
+  let path = "";
+  h.forEach((p, i) => {
+    const px = x(i), py = y(p.rate_pct);
+    path += i === 0 ? `M${px},${py}` : `H${px}V${py}`;  // step chart
+  });
+  const gridlines = [];
+  for (let v = Math.ceil(min); v <= max; v++) {
+    gridlines.push(`<line x1="${padL}" y1="${y(v)}" x2="${W-8}" y2="${y(v)}" stroke="rgba(255,255,255,0.06)"/>`,
+                   `<text x="2" y="${y(v)+4}">${v}%</text>`);
+  }
+  const labels = [0, Math.floor(h.length/2), h.length-1].map(i =>
+    `<text x="${x(i)-14}" y="${H-6}">${h[i].date}</text>`);
+  document.getElementById("repo-chart").innerHTML =
+    gridlines.join("") + labels.join("") +
+    `<path d="${path}" fill="none" stroke="#ffce00" stroke-width="2.5" stroke-linejoin="round"/>` +
+    `<circle cx="${x(h.length-1)}" cy="${y(h[h.length-1].rate_pct)}" r="4" fill="#ffce00"/>`;
+}
+
+nsx().catch(e => document.getElementById("nsx-meta").textContent = "Failed to load NSX data: " + e.message);
+fx().catch(e => document.getElementById("fx-meta").textContent = "Failed to load FX data: " + e.message);
+repo().catch(e => document.getElementById("repo-meta").textContent = "Failed to load repo-rate data: " + e.message);
+</script>
+</body>
+</html>
