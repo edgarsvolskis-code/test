@@ -1,0 +1,15 @@
+{
+  "source": "seed data — refresh with /scrape-namibia before the lecture",
+  "fetched_at": "2026-06-12T00:00:00Z",
+  "mode": "snapshot",
+  "note": "Approximate seed values: NAD per 1 unit of foreign currency. The dashboard tries the live API first and only uses this file if that fails.",
+  "base": "NAD",
+  "rates_nad_per_unit": {
+    "USD": 17.80,
+    "EUR": 20.50,
+    "GBP": 24.10,
+    "ZAR": 1.00,
+    "CNY": 2.48,
+    "BWP": 1.32
+  }
+}

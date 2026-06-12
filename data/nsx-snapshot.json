@@ -1,0 +1,21 @@
+{
+  "source": "seed data — refresh with /scrape-namibia before the lecture",
+  "fetched_at": "2026-06-12T00:00:00Z",
+  "mode": "snapshot",
+  "note": "Approximate seed values for demo fallback only. Run /scrape-namibia on a machine with open internet to replace with live figures.",
+  "indices": [
+    { "name": "NSX Overall Index", "value": 2407.0, "change_pct": 0.6 },
+    { "name": "NSX Local Index", "value": 694.0, "change_pct": 0.2 }
+  ],
+  "companies": [
+    { "name": "Capricorn Group", "ticker": "CGP", "sector": "Banking", "price_nad": 20.60, "change_pct": 0.5 },
+    { "name": "FirstRand Namibia", "ticker": "FNB", "sector": "Banking", "price_nad": 46.50, "change_pct": 0.0 },
+    { "name": "SBN Holdings (Standard Bank Namibia)", "ticker": "SNO", "sector": "Banking", "price_nad": 9.20, "change_pct": 0.3 },
+    { "name": "Mobile Telecommunications (MTC)", "ticker": "MOC", "sector": "Telecoms", "price_nad": 7.60, "change_pct": -0.3 },
+    { "name": "Letshego Holdings Namibia", "ticker": "LHN", "sector": "Financial services", "price_nad": 5.05, "change_pct": 1.0 },
+    { "name": "Oryx Properties", "ticker": "ORY", "sector": "Real estate", "price_nad": 12.10, "change_pct": 0.0 },
+    { "name": "Paratus Namibia Holdings", "ticker": "PNH", "sector": "Telecoms / ICT", "price_nad": 15.00, "change_pct": 0.0 },
+    { "name": "Namibia Asset Management", "ticker": "NAM", "sector": "Asset management", "price_nad": 0.72, "change_pct": 0.0 },
+    { "name": "Nictus Holdings", "ticker": "NHL", "sector": "Retail / insurance", "price_nad": 2.20, "change_pct": 0.0 }
+  ]
+}
